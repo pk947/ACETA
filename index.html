@@ -129,6 +129,7 @@ td{padding:1rem;font-size:.92rem;vertical-align:middle}
 .fab-wrap.open .fab-item:nth-last-child(4){transition-delay:.09s}
 .fab-wrap.open .fab-item:nth-last-child(5){transition-delay:.12s}
 .fab-wrap.open .fab-item:nth-last-child(6){transition-delay:.15s}
+.fab-wrap.open .fab-item:nth-last-child(7){transition-delay:.18s}
 .fab-label{background:var(--nm-bg);box-shadow:var(--raised-sm);padding:.5rem .9rem;border-radius:12px;font-size:.8rem;font-weight:700;color:var(--text-main);white-space:nowrap}
 .fab-mini{width:48px;height:48px;border-radius:50%;background:var(--nm-bg);box-shadow:var(--raised-sm);display:flex;align-items:center;justify-content:center;color:var(--accent-color)}
 .fab-item:active .fab-mini{box-shadow:var(--inset)}
@@ -226,6 +227,34 @@ select option{background:#2b1119;color:#fff}
 @keyframes splashRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes splashBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){.splash *,.splash *::before{animation-duration:.01s !important;animation-iteration-count:1 !important}}
+/* ===== AI Item Counter ===== */
+.ai-seg{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.9rem}
+.ai-seg button{padding:.75rem .5rem;font-size:.82rem;border-radius:14px;font-weight:700;border:none;background:var(--nm-bg);color:var(--text-muted);box-shadow:var(--raised-sm);cursor:pointer}
+.ai-seg button.on{box-shadow:var(--inset);color:var(--accent-color)}
+.ai-note{font-size:.78rem;color:var(--text-muted);line-height:1.45;margin-bottom:.9rem}
+.ai-stage{position:relative;border-radius:18px;overflow:hidden;background:#0d0206;box-shadow:var(--inset);min-height:150px;display:flex;align-items:center;justify-content:center}
+.ai-stage video{width:100%;height:auto;display:block}
+.ai-stage canvas{display:block;width:100%;height:auto}
+.ai-stage.live canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ai-stage.upload video{display:none}
+.ai-stage.live #aiPlaceholder{display:none}
+.ai-placeholder{padding:2rem 1rem;text-align:center;color:var(--text-muted);font-size:.85rem}
+.ai-status{margin:.8rem 0 0;font-size:.8rem;color:var(--text-muted);min-height:1.2em}
+.ai-status.err{color:#f87171}
+.ai-actions{display:flex;gap:.7rem;margin-top:.9rem;flex-wrap:wrap}
+.ai-actions .btn{flex:1;min-width:130px}
+.ai-total{margin-top:1.1rem;font-size:.85rem;font-weight:700;color:var(--accent-hover)}
+.ai-results{display:flex;flex-direction:column;gap:.7rem;margin-top:.6rem}
+.ai-row{background:var(--nm-bg);box-shadow:var(--raised-sm);border-radius:16px;padding:.8rem .95rem;display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.ai-row-top{display:flex;justify-content:space-between;align-items:center;gap:.8rem;min-width:0}
+.ai-row-name{font-weight:700;font-size:.9rem;min-width:0;overflow-wrap:anywhere}
+.ai-count{font-size:1.15rem;font-weight:800;color:var(--accent-color);flex-shrink:0}
+.ai-row-meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.76rem;color:var(--text-muted)}
+.ai-chip{padding:.2rem .6rem;border-radius:20px;font-weight:700;box-shadow:var(--inset);font-size:.72rem}
+.ai-chip.ok{color:var(--success)}.ai-chip.diff{color:#f5b84b}.ai-chip.none{color:var(--text-muted)}
+.ai-apply{margin-left:auto;border:none;background:var(--nm-bg);color:var(--accent-color);box-shadow:var(--raised-sm);border-radius:10px;padding:.4rem .7rem;font-size:.74rem;font-weight:700;cursor:pointer}
+.ai-apply:active{box-shadow:var(--inset)}
+.ai-key-row{display:flex;gap:.6rem;margin-bottom:.9rem}
 </style>
 </head>
 <body>
@@ -297,6 +326,7 @@ select option{background:#2b1119;color:#fff}
   <div class="fab-menu">
     <button class="fab-item" onclick="fabAction(openModal)"><span class="fab-label">Add Entry</span><span class="fab-mini"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button>
     <button class="fab-item" onclick="fabAction(openScannerModal)"><span class="fab-label">Scan QR</span><span class="fab-mini"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span></button>
+    <button class="fab-item" onclick="fabAction(openAICounter)"><span class="fab-label">AI Item Counter</span><span class="fab-mini"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span></button>
     <button class="fab-item" onclick="fabAction(exportToExcel)"><span class="fab-label">Export Current View</span><span class="fab-mini"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span></button>
     <button class="fab-item" onclick="fabAction(addNewCupboard)"><span class="fab-label">Add Cupboard</span><span class="fab-mini"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="9" y1="11" x2="9" y2="13"/><line x1="15" y1="11" x2="15" y2="13"/></svg></span></button>
     <button class="fab-item danger" onclick="fabAction(removeCurrentCupboard)"><span class="fab-label">Remove Cupboard</span><span class="fab-mini"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/></svg></span></button>
@@ -351,6 +381,57 @@ select option{background:#2b1119;color:#fff}
           <button type="submit" class="btn btn-primary">Save Entry Log</button>
         </div>
       </form>
+    </div>
+  </div>
+</div>
+
+<!-- AI Item Counter modal -->
+<div class="modal-overlay" id="aiModalOverlay">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h3 style="font-size:1.2rem;font-weight:700;">AI Item Counter</h3>
+      <button class="close-btn" onclick="closeAICounter()">&times;</button>
+    </div>
+
+    <div class="ai-seg" id="aiEngineSeg">
+      <button id="aiEngDevice" onclick="aiSetEngine('device')">On-device AI</button>
+      <button id="aiEngVision" onclick="aiSetEngine('vision')">Vision AI (YOLO)</button>
+    </div>
+    <div class="ai-note" id="aiEngineNote"></div>
+    <div id="aiSensBox" style="display:none;margin-bottom:.9rem;">
+      <label style="font-size:.78rem;color:var(--text-muted);">Sensitivity (minimum confidence): <b id="aiSensVal">18%</b></label>
+      <input type="range" id="aiSens" min="8" max="60" value="18" style="width:100%;accent-color:#dfb15b;" oninput="aiSetSens(this.value)">
+    </div>
+    <div id="aiKeyBox" style="display:none;">
+      <div class="ai-key-row">
+        <input type="password" class="search-input" id="aiKeyInput" placeholder="Anthropic API key (sk-ant-...)" autocomplete="off">
+        <button type="button" class="btn btn-primary" onclick="aiSaveKey()">Save</button>
+      </div>
+    </div>
+
+    <div class="ai-seg">
+      <button id="aiModeLive" onclick="aiSetMode('live')">Live Camera</button>
+      <button id="aiModeUpload" onclick="aiSetMode('upload')">Upload Image</button>
+    </div>
+
+    <div class="ai-stage live" id="aiStage">
+      <video id="aiVideo" playsinline muted autoplay></video>
+      <canvas id="aiCanvas"></canvas>
+      <div class="ai-placeholder" id="aiPlaceholder" style="display:none;">Choose an image to count the items in it.</div>
+    </div>
+    <div class="ai-status" id="aiStatus"></div>
+
+    <div class="ai-actions">
+      <label for="aiFileInput" class="btn btn-secondary" id="aiPickBtn" style="display:none;cursor:pointer;">Choose Image</label>
+      <input type="file" id="aiFileInput" accept="image/*" style="display:none;" onchange="aiHandleFile(this)">
+      <button type="button" class="btn btn-primary" id="aiGoBtn" onclick="aiGo()">Count Items</button>
+    </div>
+
+    <div class="ai-total" id="aiTotal" style="display:none;"></div>
+    <div class="ai-results" id="aiResults"></div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" style="width:100%;" onclick="closeAICounter()">Close</button>
     </div>
   </div>
 </div>
@@ -1118,6 +1199,371 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     setInterval(fetchDatabaseFromCloud, 25000);
 });
+
+/* ================= AI Item Counter ================= */
+const AI_MODEL = 'claude-sonnet-5-5';
+// Item catalog taken from "Electronic Lab – All Cupboards" sheet: [code, name, registered total, cupboard]
+const AI_CATALOG = [["EN/01/01", "Oscillascope", 1, "Cupboard 1"], ["EN/01/02", "Digital Storage Oscilloscope", 4, "Cupboard 2"], ["EN/02/01", "Power Supply 230V (Thermocouple)", 1, "Cupboard 3"], ["EN/03/01-02", "Tweezers", 2, "Cupboard 1"], ["EN/04/01-09", "Screw Drivers (Flat)", 9, "Cupboard 2"], ["EN/05/01-02", "Screw Drivers (Philips)", 2, "Cupboard 3"], ["EN/6/01-1", "Projector - Multimedia SN", 1, "Cupboard 1"], ["EN/7/01-3", "Celing Fan", 3, "Cupboard 2"], ["EN/8/01-1", "Wall Fan", 1, "Cupboard 3"], ["EN/9/01-4", "Electronic Work Bench", 4, "Cupboard 1"], ["EN/10/01-50", "Electronic Work Stool", 50, "Cupboard 2"], ["EN/11/01-08", "Lecture Chair ( Steel + Plastic)", 8, "Cupboard 3"], ["EN/12/01-40", "Stool (Small)", 40, "Cupboard 1"], ["EN/13/01", "Screw Drive (Philips) 6'", 1, "Cupboard 2"], ["EN/13/01", "Screw Drive (Philips) 10'", 1, "Cupboard 3"], ["EN/13/01", "Screw Drive (Philips) 12'", 1, "Cupboard 1"], ["EN/13/01", "6 Piece Screw Driver (Philips)", 6, "Cupboard 2"], ["EN/14/01", "Screw Driver ( Flat 8mm)", 6, "Cupboard 3"], ["EN/14/01", "6 Piece Screw Driver (Flat)", 6, "Cupboard 1"], ["EN/15/01", "Circuit Tester", 2, "Cupboard 2"], ["EN/16/01", "Clip on Meter 100A", 1, "Cupboard 3"], ["EN/17/01", "Sound Level meter - DB meter", 1, "Cupboard 1"], ["EN/18/01", "Analog Multi Meter", 6, "Cupboard 2"], ["EN/19/01", "Digital Storage Oscillascope", 2, "Cupboard 3"], ["EN/20/01", "DC Power Supply", 8, "Cupboard 1"], ["EN/21/01", "Galvanometer (Center Zero)", 6, "Cupboard 2"], ["EN/22/01", "Signal Genarator", 5, "Cupboard 3"], ["EN/23/01", "Logic Probe", 6, "Cupboard 1"], ["EN/24/01", "Wire Stripper & Cutter", 10, "Cupboard 2"], ["EN/25/01-10", "Neon Tester", 10, "Cupboard 3"], ["EN/26/010", "Soldering Iron with Stand", 10, "Cupboard 1"], ["EN/27/010", "15 PCB Drill with stand", 10, "Cupboard 2"], ["EN/28/01-10", "Twizer", 10, "Cupboard 3"], ["EN/29/01-10", "Desoldering Pump", 10, "Cupboard 1"], ["EN/30/01-30", "Battery Case(Case 4 Batteries)", 30, "Cupboard 2"], ["EN/31/01-08", "Battery Charger (forNi/MH Batteries AA & AAA)", 8, "Cupboard 3"], ["EN/32/01-10", "step down Transformer", 10, "Cupboard 1"], ["EN/33/01", "LRC Meter", 2, "Cupboard 1"], ["EN/34/01", "Watt Hour Meter (Digital) +2 cable", 6, "Cupboard 1"], ["EN/34/02", "Single Phase Watt Meter", 2, "Cupboard 1"], ["EN/35/01", "Insulation Tester + Ohm meter", 3, "Cupboard 1"], ["EN/36/01", "Electrician's Knife", 10, "Cupboard 1"], ["EN/37/01", "Cross Pein Hammer", 10, "Cupboard 1"], ["EN/38/01", "Ball Pein Hammer 110g", 10, "Cupboard 1"], ["EN/38/02", "Ball Pein Hammer 230 g", 5, "Cupboard 1"], ["EN/39/01", "Bradawl Borer + Chis", 10, "Cupboard 1"], ["EN/40/01", "insulation tester", 2, "Cupboard 1"]];
+let aiState = { engine: 'device', mode: 'live', stream: null, model: null, modelLoading: null, liveRun: false, timer: null, busy: false, img: null, thr: 0.18, lastDets: null, labelMap: {} };
+
+function aiEl(id) { return document.getElementById(id); }
+function aiNorm(s) { return (s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function aiStatus(msg, err) { const s = aiEl('aiStatus'); s.textContent = msg || ''; s.classList.toggle('err', !!err); }
+
+function openAICounter() {
+    aiState.engine = 'device';
+    aiEl('aiKeyInput').value = localStorage.getItem('aiCounterKey') || '';
+    aiEl('aiResults').innerHTML = '';
+    aiEl('aiTotal').style.display = 'none';
+    aiEl('aiModalOverlay').classList.add('active');
+    aiSetEngine(aiState.engine, true);
+    aiSetMode('live');
+}
+function closeAICounter() {
+    aiStopLive();
+    aiStopCamera();
+    aiEl('aiModalOverlay').classList.remove('active');
+}
+function aiSetEngine(e, silent) {
+    aiState.engine = e;
+    localStorage.setItem('aiCounterEngine', e);
+    aiEl('aiEngDevice').classList.toggle('on', e === 'device');
+    aiEl('aiEngVision').classList.toggle('on', e === 'vision');
+    aiEl('aiKeyBox').style.display = 'none';
+    aiEl('aiEngineNote').textContent = e === 'device'
+        ? 'Runs in your browser, no key needed. An open-vocabulary AI (OWL-ViT) looks for the item names in your Electronic Lab list. First use downloads about 95 MB, then it is cached. Slower than a normal detector.'
+        : 'Vision AI (YOLO) is still training. It will be available soon. Please use On-device AI for now.';
+    aiEl('aiSensBox').style.display = e === 'device' ? '' : 'none';
+    if (e === 'vision') { aiStopLive(); aiStatus('Vision AI (YOLO) is still training…'); }
+    if (!silent) { aiStopLive(); aiEl('aiResults').innerHTML = ''; aiEl('aiTotal').style.display = 'none'; aiSetMode(aiState.mode); }
+}
+function aiSaveKey() {
+    const k = aiEl('aiKeyInput').value.trim();
+    if (k) { localStorage.setItem('aiCounterKey', k); aiStatus('API key saved on this device.'); }
+    else { localStorage.removeItem('aiCounterKey'); aiStatus('API key removed.'); }
+}
+function aiSetMode(m) {
+    aiState.mode = m; aiState.frozen = false;
+    aiEl('aiModeLive').classList.toggle('on', m === 'live');
+    aiEl('aiModeUpload').classList.toggle('on', m === 'upload');
+    const stage = aiEl('aiStage');
+    stage.classList.toggle('live', m === 'live');
+    stage.classList.toggle('upload', m === 'upload');
+    aiEl('aiPickBtn').style.display = m === 'upload' ? '' : 'none';
+    const c = aiEl('aiCanvas');
+    aiStopLive();
+    if (m === 'live') {
+        aiEl('aiPlaceholder').style.display = 'none';
+        c.getContext('2d').clearRect(0, 0, c.width, c.height);
+        aiEl('aiGoBtn').textContent = aiState.engine === 'device' ? 'Pause Live Count' : 'Still Training…';
+        aiStartCamera().then(ok => { if (ok && aiState.engine === 'device') aiStartLive(); });
+    } else {
+        aiStopCamera();
+        aiEl('aiGoBtn').textContent = aiState.engine === 'device' ? 'Count Items' : 'Still Training…';
+        if (!aiState.img) { c.width = 0; c.height = 0; aiEl('aiPlaceholder').style.display = ''; }
+        else { aiEl('aiPlaceholder').style.display = 'none'; aiDrawImage(); }
+        aiStatus('');
+    }
+}
+
+/* ---- camera ---- */
+async function aiStartCamera() {
+    if (aiState.stream) return true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { aiStatus('Camera is not available in this browser.', true); return false; }
+    try {
+        aiState.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        const v = aiEl('aiVideo');
+        v.srcObject = aiState.stream;
+        await v.play().catch(() => {});
+        aiStatus('Camera ready.');
+        return true;
+    } catch (e) {
+        aiStatus('Could not open the camera (' + (e.name || 'error') + '). Allow camera access or use Upload Image.', true);
+        return false;
+    }
+}
+function aiStopCamera() {
+    if (aiState.stream) { aiState.stream.getTracks().forEach(t => t.stop()); aiState.stream = null; }
+    const v = aiEl('aiVideo'); if (v) v.srcObject = null;
+}
+
+/* ---- upload ---- */
+function aiHandleFile(input) {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+        aiState.img = img;
+        aiEl('aiPlaceholder').style.display = 'none';
+        aiDrawImage();
+        aiEl('aiResults').innerHTML = ''; aiEl('aiTotal').style.display = 'none';
+        aiStatus('Image loaded. Press "Count Items".');
+        URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => aiStatus('That file could not be read as an image.', true);
+    img.src = URL.createObjectURL(f);
+    input.value = '';
+}
+function aiDrawImage() {
+    const c = aiEl('aiCanvas'), img = aiState.img;
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    c.getContext('2d').drawImage(img, 0, 0);
+}
+
+/* ---- main action ---- */
+async function aiGo() {
+    if (aiState.busy) return;
+    if (aiState.engine === 'vision') { aiStatus('Vision AI (YOLO) is still training. Please use On-device AI for now.', true); return; }
+    if (aiState.mode === 'live' && aiState.engine === 'device') {
+        if (aiState.liveRun) { aiStopLive(); aiEl('aiGoBtn').textContent = 'Resume Live Count'; aiStatus('Paused.'); }
+        else { aiEl('aiGoBtn').textContent = 'Pause Live Count'; aiStartLive(); }
+        return;
+    }
+    if (aiState.mode === 'live' && aiState.engine === 'vision' && aiState.frozen) {
+        aiState.frozen = false;
+        aiEl('aiStage').classList.remove('upload'); aiEl('aiStage').classList.add('live');
+        aiEl('aiCanvas').getContext('2d').clearRect(0, 0, aiEl('aiCanvas').width, aiEl('aiCanvas').height);
+        aiEl('aiGoBtn').textContent = 'Capture & Count';
+        aiStatus('Live. Aim at the items and press Capture & Count.');
+        return;
+    }
+    if (aiState.mode === 'live' && !aiState.stream) { aiStatus('Camera is not running.', true); return; }
+    if (aiState.mode === 'upload' && !aiState.img) { aiStatus('Choose an image first.', true); return; }
+    aiState.busy = true; aiEl('aiGoBtn').disabled = true;
+    try {
+        if (aiState.engine === 'device') {
+            if (aiState.mode === 'upload') aiDrawImage();
+            await aiLoadModel();
+            aiStatus('Counting… (this can take a few seconds)');
+            const c = aiEl('aiCanvas');
+            aiState.lastDets = await aiDetectOwl(c, c.width, c.height);
+            aiDrawBoxes(c.width, c.height, true);
+            aiShowDevice();
+            aiStatus(aiVisibleDets().length ? 'Done. Use Sensitivity if items are missed or wrongly found.' : 'Nothing found. Raise Sensitivity or try Vision AI.');
+        } else {
+            await aiRunVision();
+        }
+    } catch (e) {
+        aiStatus(e.message || 'Something went wrong.', true);
+    } finally {
+        aiState.busy = false; aiEl('aiGoBtn').disabled = false;
+    }
+}
+
+/* ---- on-device engine (OWL-ViT zero-shot detector, Transformers.js) ---- */
+// Looks for the item names from your Electronic Lab list, so no training is needed.
+function aiLoadModel() {
+    if (aiState.model) return Promise.resolve(aiState.model);
+    if (aiState.modelLoading) return aiState.modelLoading;
+    aiStatus('Loading on-device AI model (about 95 MB the first time, cached afterwards)…');
+    aiState.modelLoading = (async () => {
+        let lib;
+        try { lib = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0'); }
+        catch (e) { throw new Error('Could not download the AI library (check your connection).'); }
+        lib.env.allowLocalModels = false;
+        lib.env.useBrowserCache = true;
+        aiState.model = await lib.pipeline('zero-shot-object-detection', 'Xenova/owlvit-base-patch32', {
+            device: 'wasm', dtype: 'q8',
+            progress_callback: info => { if (info.status === 'progress') aiStatus('Downloading AI model… ' + Math.round(info.progress) + '%'); }
+        });
+        aiStatus('Model ready.');
+        return aiState.model;
+    })().catch(e => { aiState.modelLoading = null; throw e; });
+    return aiState.modelLoading;
+}
+function aiIoU(a, b) {
+    const x1 = Math.max(a.xmin, b.xmin), y1 = Math.max(a.ymin, b.ymin), x2 = Math.min(a.xmax, b.xmax), y2 = Math.min(a.ymax, b.ymax);
+    const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+    const ua = (a.xmax - a.xmin) * (a.ymax - a.ymin) + (b.xmax - b.xmin) * (b.ymax - b.ymin) - inter;
+    return ua > 0 ? inter / ua : 0;
+}
+async function aiDetectOwl(source, sw, sh) {
+    const model = await aiLoadModel();
+    // candidate labels come from the Electronic Lab Excel list + current lab inventory
+    const names = aiAllNames().slice(0, 80);
+    aiState.labelMap = {};
+    const labels = names.map(n => { const l = 'a photo of a ' + n.replace(/['"]/g, '').replace(/\s+/g, ' ').trim(); aiState.labelMap[l] = n; return l; });
+    const scale = Math.min(1, 768 / Math.max(sw, sh));
+    const c = document.createElement('canvas');
+    c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
+    c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+    const raw = await model(c.toDataURL('image/jpeg', 0.85), labels, { threshold: 0.08, topk: 100 });
+    // one object can match several names: keep only the best-scoring label per object
+    raw.sort((a, b) => b.score - a.score);
+    const kept = [];
+    raw.forEach(d => { if (!kept.some(k => aiIoU(k.box, d.box) > 0.5)) kept.push(d); });
+    return kept.map(d => ({
+        label: aiState.labelMap[d.label] || d.label.replace(/^a photo of a /, ''),
+        score: d.score,
+        box: { xmin: d.box.xmin / scale, ymin: d.box.ymin / scale, xmax: d.box.xmax / scale, ymax: d.box.ymax / scale }
+    }));
+}
+async function aiStartLive() {
+    if (aiState.liveRun) return;
+    try { await aiLoadModel(); } catch (e) { aiStatus(e.message, true); return; }
+    if (aiState.mode !== 'live') return;
+    aiState.liveRun = true;
+    aiStatus('Counting live… (updates every few seconds)');
+    const loop = async () => {
+        if (!aiState.liveRun) return;
+        const v = aiEl('aiVideo');
+        if (v.readyState >= 2 && v.videoWidth) {
+            try {
+                const dets = await aiDetectOwl(v, v.videoWidth, v.videoHeight);
+                if (!aiState.liveRun) return;
+                aiState.lastDets = dets;
+                aiDrawBoxes(v.videoWidth, v.videoHeight, false);
+                aiShowDevice();
+            } catch (e) { aiStatus(e.message || 'Detection failed.', true); aiStopLive(); return; }
+        }
+        aiState.timer = setTimeout(loop, 200);
+    };
+    loop();
+}
+function aiStopLive() {
+    aiState.liveRun = false;
+    if (aiState.timer) { clearTimeout(aiState.timer); aiState.timer = null; }
+}
+function aiVisibleDets() { return (aiState.lastDets || []).filter(d => d.score >= aiState.thr); }
+function aiDrawBoxes(w, h, keepImage) {
+    const c = aiEl('aiCanvas'), ctx = c.getContext('2d');
+    if (!keepImage) { c.width = w; c.height = h; ctx.clearRect(0, 0, w, h); }
+    else if (aiState.mode === 'upload' && aiState.img) { c.width = w; c.height = h; ctx.drawImage(aiState.img, 0, 0); }
+    const lw = Math.max(2, Math.round(w / 300)), fs = Math.max(12, Math.round(w / 45));
+    ctx.lineWidth = lw; ctx.font = '700 ' + fs + 'px sans-serif'; ctx.textBaseline = 'top';
+    aiVisibleDets().forEach(p => {
+        const x = p.box.xmin, y = p.box.ymin, bw = p.box.xmax - x, bh = p.box.ymax - y;
+        const label = p.label + ' ' + Math.round(p.score * 100) + '%';
+        ctx.strokeStyle = '#dfb15b'; ctx.strokeRect(x, y, bw, bh);
+        const tw = ctx.measureText(label).width + 8;
+        ctx.fillStyle = '#dfb15b'; ctx.fillRect(x, y, tw, fs + 6);
+        ctx.fillStyle = '#140207'; ctx.fillText(label, x + 4, y + 3);
+    });
+}
+function aiShowDevice() {
+    const counts = {};
+    aiVisibleDets().forEach(d => { counts[d.label] = (counts[d.label] || 0) + 1; });
+    aiRenderResults(Object.keys(counts).map(n => ({ name: n, count: counts[n], hint: '' })));
+}
+function aiSetSens(v) {
+    aiState.thr = v / 100;
+    aiEl('aiSensVal').textContent = v + '%';
+    if (aiState.lastDets && !aiState.liveRun) {
+        const c = aiEl('aiCanvas');
+        if (aiState.mode === 'upload' && aiState.img) aiDrawBoxes(c.width, c.height, true);
+        aiShowDevice();
+    }
+}
+
+/* ---- Vision AI engine (Claude) ---- */
+function aiAllNames() {
+    const seen = new Set(), out = [];
+    const add = n => { const k = aiNorm(n); if (k && !seen.has(k)) { seen.add(k); out.push(n.trim()); } };
+    ((inventoryData[currentLab]) || []).forEach(it => add(it.itemName || ''));
+    AI_CATALOG.forEach(c => add(c[1]));
+    return out;
+}
+function aiSnapshotBase64() {
+    const src = aiState.mode === 'live' ? aiEl('aiVideo') : aiEl('aiCanvas');
+    const sw = aiState.mode === 'live' ? src.videoWidth : src.width, sh = aiState.mode === 'live' ? src.videoHeight : src.height;
+    if (!sw || !sh) throw new Error('No image available yet.');
+    const scale = Math.min(1, 1568 / Math.max(sw, sh));
+    const c = document.createElement('canvas');
+    c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    if (aiState.mode === 'live') {
+        const d = aiEl('aiCanvas'); d.width = c.width; d.height = c.height; d.getContext('2d').drawImage(c, 0, 0);
+        aiEl('aiStage').classList.remove('live'); aiEl('aiStage').classList.add('upload');
+        aiState.frozen = true;
+    }
+    return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+async function aiRunVision() {
+    const key = localStorage.getItem('aiCounterKey');
+    if (!key) throw new Error('Enter and save your Anthropic API key first.');
+    const b64 = aiSnapshotBase64();
+    const names = aiAllNames().slice(0, 120);
+    aiStatus('Vision AI is counting…');
+    const prompt = 'This photo was taken in an electronics laboratory (school/college). Count every distinct lab item you can clearly see.\n' +
+        'Known lab item names (from the lab register):\n- ' + names.join('\n- ') + '\n\n' +
+        'Rules: when an item matches a known name use that EXACT name; otherwise give a short plain name of your own. Count each physical object once; do not guess about items hidden or too small to see. ' +
+        'Reply with ONLY JSON in this shape: {"items":[{"name":"...","count":0,"known":true}],"note":"one short sentence"}';
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({
+            model: AI_MODEL, max_tokens: 1500,
+            messages: [{ role: 'user', content: [
+                { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
+                { type: 'text', text: prompt }
+            ] }]
+        })
+    });
+    if (!res.ok) {
+        let msg = 'Vision AI request failed (' + res.status + ').';
+        try { const j = await res.json(); if (j.error && j.error.message) msg += ' ' + j.error.message; } catch (e) {}
+        throw new Error(msg);
+    }
+    const data = await res.json();
+    const text = (data.content || []).map(p => p.text || '').join('');
+    const a = text.indexOf('{'), b = text.lastIndexOf('}');
+    if (a < 0 || b < 0) throw new Error('Vision AI returned an unreadable answer. Try again.');
+    const parsed = JSON.parse(text.slice(a, b + 1));
+    const rows = (parsed.items || []).filter(i => i && i.name && Number(i.count) > 0)
+        .map(i => ({ name: String(i.name), count: Math.round(Number(i.count)), hint: i.known === false ? 'not in lab list' : '' }));
+    aiRenderResults(rows, parsed.note);
+    aiStatus(rows.length ? 'Done.' : 'No lab items recognised in this image.');
+    if (aiState.mode === 'live') {
+        aiEl('aiGoBtn').textContent = 'Capture Again';
+    }
+}
+
+/* ---- results / compare with register ---- */
+function aiFindRegistered(name) {
+    const n = aiNorm(name), toks = new Set(n.split(' ').filter(Boolean));
+    const sim = other => {
+        const o = aiNorm(other); if (o === n) return 1;
+        const ot = new Set(o.split(' ').filter(Boolean)); if (!ot.size || !toks.size) return 0;
+        let hit = 0; toks.forEach(t => { if (ot.has(t)) hit++; });
+        return hit / Math.max(toks.size, ot.size);
+    };
+    const inv = inventoryData[currentLab] || [];
+    let best = { s: 0 };
+    inv.forEach((it, idx) => { const s = sim(it.itemName || ''); if (s > best.s) best = { s, idx, reg: it.qtyAvailable || 0, label: it.itemName }; });
+    if (best.s >= 0.6) return best;
+    let cat = { s: 0 };
+    AI_CATALOG.forEach(c => { const s = sim(c[1]); if (s > cat.s) cat = { s, idx: -1, reg: c[2], label: c[1] }; });
+    return cat.s >= 0.6 ? cat : null;
+}
+function aiRenderResults(rows, note) {
+    const box = aiEl('aiResults'), tot = aiEl('aiTotal');
+    if (!rows.length) { box.innerHTML = ''; tot.style.display = 'none'; return; }
+    const total = rows.reduce((a, r) => a + r.count, 0);
+    tot.style.display = '';
+    tot.textContent = 'Total counted: ' + total + ' item' + (total === 1 ? '' : 's') + (note ? ' · ' + note : '');
+    box.innerHTML = rows.map((r, i) => {
+        const m = aiFindRegistered(r.name);
+        let chip = '<span class="ai-chip none">Not in register</span>', apply = '';
+        if (m) {
+            if (m.reg === r.count) chip = '<span class="ai-chip ok">Matches register (' + m.reg + ')</span>';
+            else chip = '<span class="ai-chip diff">Register says ' + m.reg + '</span>';
+            if (m.idx >= 0 && m.reg !== r.count) apply = '<button class="ai-apply" onclick="aiApplyCount(' + m.idx + ',' + r.count + ')">Set stock to ' + r.count + '</button>';
+        }
+        return '<div class="ai-row"><div class="ai-row-top"><span class="ai-row-name">' + esc(r.name) + '</span><span class="ai-count">×' + r.count + '</span></div>' +
+            '<div class="ai-row-meta">' + chip + (r.hint ? '<span>' + esc(r.hint) + '</span>' : '') + apply + '</div></div>';
+    }).join('');
+}
+function aiApplyCount(idx, count) {
+    const it = (inventoryData[currentLab] || [])[idx];
+    if (!it) return;
+    if (!confirm('Set "' + it.itemName + '" in-stock quantity from ' + (it.qtyAvailable || 0) + ' to ' + count + '?')) return;
+    it.qtyAvailable = count;
+    renderTable();
+    pushDatabaseToCloud();
+    aiStatus('Updated "' + it.itemName + '" to ' + count + '.');
+    const rows = [...aiEl('aiResults').querySelectorAll('.ai-row')].map(r => ({ name: r.querySelector('.ai-row-name').textContent, count: parseInt(r.querySelector('.ai-count').textContent.slice(1), 10), hint: (r.querySelector('.ai-row-meta span:not(.ai-chip)') || {}).textContent || '' }));
+    aiRenderResults(rows);
+}
 </script>
 </body>
     </html>
